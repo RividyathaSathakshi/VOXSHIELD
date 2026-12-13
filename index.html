@@ -159,7 +159,7 @@
           </svg>
           <div class="gauge-center">
             <span class="g-num" id="gNum">--</span>
-            <span class="g-cap">AI likelihood</span>
+            <span class="g-cap">AI score, 0 to 1</span>
           </div>
         </div>
 
@@ -170,7 +170,7 @@
         </div>
 
         <div class="scale" aria-hidden="true">
-          <span>Human</span><span>Unsure</span><span>AI</span>
+          <span>Human · 0 to 0.35</span><span>Unsure</span><span>AI · 0.65 to 1</span>
         </div>
 
         <div class="details" id="details" hidden>
@@ -181,12 +181,12 @@
           <ul class="facts">
             <li><span>Caller registry</span><b id="fReg"></b></li>
             <li><span>Voiced audio</span><b id="fSecs"></b></li>
-            <li><span>Raw score</span><b id="fScore"></b></li>
+            <li><span>Score vs. threshold</span><b id="fScore"></b></li>
             <li><span>Time on device</span><b id="fTime"></b></li>
           </ul>
           <div class="advice">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/></svg>
-            <p>Never share OTPs, passwords or bank details on a call. Hang up and call the organisation back on its official number.</p>
+            <p>The score is a model estimate, not a guarantee. Never share OTPs, passwords or bank details on a call. Hang up and call the organisation back on its official number.</p>
           </div>
         </div>
       </div>
@@ -212,7 +212,7 @@
       <li>
         <span class="step-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></span>
         <h3>Let the network judge</h3>
-        <p>A convolutional network scores every window. Above 65% is flagged as AI, below 35% as human.</p>
+        <p>A convolutional network scores every window. A score above 0.65 is flagged as AI, below 0.35 as human. It is an estimate, not proof.</p>
       </li>
     </ol>
   </section>

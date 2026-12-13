@@ -262,10 +262,13 @@
 
   // ---------- gauge ----------
   const ARC = 527.8, out = $('out');
+  // Shown as a 0.01-0.99 score, never "100%": it is a model score, not a certainty.
+  const shown = v => Math.min(.99, Math.max(.01, v));
   function countTo(el, to) {
-    if (reduceMotion) { el.innerHTML = `${to}<small>%</small>`; return; }
+    const fmt = v => v.toFixed(2);
+    if (reduceMotion) { el.textContent = fmt(to); return; }
     const t0 = performance.now(), d = 900;
-    const step = t => { const p = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - p, 3); el.innerHTML = `${Math.round(to * e)}<small>%</small>`; if (p < 1) requestAnimationFrame(step); };
+    const step = t => { const p = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(to * e); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
 
@@ -293,15 +296,14 @@
       const reg = lookup($('phone').value, $('org').value);
       const [state, chip, title] = VERDICT[voice];
       out.dataset.state = state;
-      const pct = score === null ? null : Math.round(score * 100);
-      $('gArc').style.strokeDashoffset = pct === null ? ARC : ARC * (1 - Math.max(.01, score));
-      if (pct === null) $('gNum').textContent = 'n/a'; else countTo($('gNum'), pct);
+      $('gArc').style.strokeDashoffset = score === null ? ARC : ARC * (1 - shown(score));
+      if (score === null) $('gNum').textContent = 'n/a'; else countTo($('gNum'), shown(score));
       $('vChip').innerHTML = ICON[state] + chip; $('vChip').hidden = false;
       $('vTitle').textContent = title; $('vText').textContent = message(voice, reg.status, reg.org);
       const [rc, rl] = REG[reg.status];
       $('fReg').className = rc; $('fReg').textContent = rl + (reg.org ? ` · ${reg.org}` : '');
       $('fSecs').textContent = `${secs.toFixed(1)} s`;
-      $('fScore').textContent = score === null ? 'n/a' : score.toFixed(3);
+      $('fScore').textContent = score === null ? 'n/a' : (score >= AI_T ? 'Above' : score <= HUMAN_T ? 'Below' : 'Between') + (score >= AI_T ? ' 0.65' : score <= HUMAN_T ? ' 0.35' : ' 0.35 and 0.65');
       $('fTime').textContent = `${(ms / 1000).toFixed(2)} s`;
       $('details').hidden = false;
       try { drawSpec(y); } catch { /* clip too quiet for a spectrogram */ }
