@@ -2,128 +2,224 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VoxShield · Voice clone check</title>
-<meta name="description" content="Check whether a voice sample sounds human or AI-generated. Runs entirely in your browser.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VoxShield · Detect AI-cloned voices</title>
+<meta name="description" content="VoxShield checks whether a voice is human or AI-generated, right in your browser. No audio is uploaded.">
+<meta name="theme-color" content="#07090f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2307090f'/%3E%3Cpath d='M16 5l9 3.5v6.8c0 5.7-3.9 9.6-9 11.7-5.1-2.1-9-6-9-11.7V8.5z' fill='none' stroke='%235eead4' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12 13v5M16 11v9M20 13v5' stroke='%235eead4' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap top-inner">
-    <a class="brand" href="./" aria-label="VoxShield home">
-      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 10v4M12 8v8M15 10v4"/></svg>
-      <span>VoxShield</span>
+<a class="skip" href="#scanner">Skip to the scanner</a>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="./">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l10 3.8v7.5c0 6.3-4.3 10.6-10 12.9C10.3 25.9 6 21.6 6 15.3V7.8z"/><path d="M12 13v6M16 10.5v11M20 13v6"/></svg>
+      VoxShield
     </a>
-    <span class="badge-private">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      Runs on your device
-    </span>
+    <nav aria-label="Main">
+      <a href="#scanner">Scanner</a>
+      <a href="#how">How it works</a>
+      <a href="https://github.com/RividyathaSathakshi/VOXSHIELD" class="nav-gh" aria-label="Source code on GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" fill="currentColor" stroke="none"/></svg>
+      </a>
+    </nav>
   </div>
 </header>
 
-<main class="wrap">
+<main>
   <section class="hero">
-    <h1>Is this voice real or AI-cloned?</h1>
-    <p>Play a suspicious call recording through VoxShield. A small neural network checks the voice for signs of AI generation, and you can check the caller against a demo registry. No audio leaves your browser.</p>
+    <canvas id="heroWave" class="hero-wave" aria-hidden="true"></canvas>
+    <div class="container hero-inner">
+      <p class="pill-tag"><span class="dot"></span>Runs entirely in your browser</p>
+      <h1>Hear the difference between a person and a clone.</h1>
+      <p class="lede">Scammers can now clone a voice from a few seconds of audio. VoxShield listens to a call recording and tells you whether the voice shows signs of AI generation, in under a second, without uploading anything.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#scanner">Scan a voice</a>
+        <a class="btn btn-ghost" href="#how">See how it works</a>
+      </div>
+      <dl class="stats">
+        <div><dt>Check time</dt><dd>&lt; 1 s</dd></div>
+        <div><dt>Audio uploaded</dt><dd>0 bytes</dd></div>
+        <div><dt>Model</dt><dd>4-block CNN</dd></div>
+      </dl>
+    </div>
   </section>
 
-  <div class="grid">
-    <section class="panel" aria-labelledby="step1">
-      <h2 id="step1"><span class="num">1</span> Choose a voice sample</h2>
+  <section class="scanner container" id="scanner" aria-labelledby="scanTitle">
+    <div class="section-head">
+      <h2 id="scanTitle">Voice scanner</h2>
+      <p>Pick a demo clip, upload a recording, or record one now.</p>
+    </div>
 
-      <div class="tabs" role="tablist" aria-label="Audio source">
-        <button role="tab" id="tab-demo" aria-selected="true" aria-controls="pane-demo">Demo clips</button>
-        <button role="tab" id="tab-upload" aria-selected="false" aria-controls="pane-upload" tabindex="-1">Upload</button>
-        <button role="tab" id="tab-record" aria-selected="false" aria-controls="pane-record" tabindex="-1">Record</button>
-      </div>
-
-      <div class="pane" id="pane-demo" role="tabpanel" aria-labelledby="tab-demo">
-        <div class="choices">
-          <button class="choice" id="demoReal" data-kind="real">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-            <strong>Human voice</strong><span>Recorded speech</span>
+    <div class="scan-grid">
+      <div class="card input-card">
+        <div class="seg" role="tablist" aria-label="Audio source">
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <button role="tab" id="tab-demo" aria-selected="true" aria-controls="pane-demo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Demo
           </button>
-          <button class="choice" id="demoFake" data-kind="fake">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg>
-            <strong>AI-generated voice</strong><span>Vocoder output</span>
+          <button role="tab" id="tab-upload" aria-selected="false" aria-controls="pane-upload" tabindex="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>Upload
+          </button>
+          <button role="tab" id="tab-record" aria-selected="false" aria-controls="pane-record" tabindex="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>Record
           </button>
         </div>
+
+        <div class="pane" id="pane-demo" role="tabpanel" aria-labelledby="tab-demo">
+          <div class="clips">
+            <button class="clip" id="demoReal" data-kind="real" aria-pressed="false">
+              <span class="clip-ico human"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+              <span class="clip-txt"><strong>Human speaker</strong><small>Real recorded speech</small></span>
+              <span class="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>
+            </button>
+            <button class="clip" id="demoFake" data-kind="fake" aria-pressed="false">
+              <span class="clip-ico ai"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12v1M15 12v1M9 16h6"/></svg></span>
+              <span class="clip-txt"><strong>AI-cloned voice</strong><small>Synthetic vocoder output</small></span>
+              <span class="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pane" id="pane-upload" role="tabpanel" aria-labelledby="tab-upload" hidden>
+          <label class="drop" id="drop" for="file">
+            <span class="drop-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg></span>
+            <strong>Drop a recording here</strong>
+            <span>or <u>browse your files</u>. WAV, MP3 or M4A, 5 to 15 s works best.</span>
+            <input id="file" type="file" accept="audio/*">
+          </label>
+        </div>
+
+        <div class="pane" id="pane-record" role="tabpanel" aria-labelledby="tab-record" hidden>
+          <div class="recorder">
+            <button class="rec-btn" id="rec" aria-label="Start recording">
+              <svg class="rec-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="rec-prog" id="recProg" cx="60" cy="60" r="54"/></svg>
+              <span class="rec-core"></span>
+            </button>
+            <div class="rec-info">
+              <strong id="recTitle">Tap to record</strong>
+              <span id="recstate">Up to 10 seconds. Play the call near your device, or speak.</span>
+              <canvas id="live" class="live" aria-hidden="true"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="wave-box" id="waveBox" hidden>
+          <div class="wave-head">
+            <button class="play" id="play" aria-label="Play clip">
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+            </button>
+            <div class="wave-meta"><strong id="chosen"></strong><small id="chosenLen"></small></div>
+          </div>
+          <div class="wave-wrap" id="waveWrap">
+            <canvas id="wave" aria-hidden="true"></canvas>
+            <span class="playhead" id="playhead" aria-hidden="true"></span>
+            <span class="scanline" aria-hidden="true"></span>
+          </div>
+          <audio id="preview" preload="auto"></audio>
+        </div>
+
+        <details class="caller" id="caller">
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+            <span>Also check who's calling</span><span class="opt">Optional</span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="fields">
+            <div class="field">
+              <label for="phone">Caller number</label>
+              <input id="phone" inputmode="tel" autocomplete="off" placeholder="+91 1800 111 2222">
+            </div>
+            <div class="field">
+              <label for="org">Claims to be from</label>
+              <input id="org" list="orgs" autocomplete="off" placeholder="Demo National Bank">
+              <datalist id="orgs"></datalist>
+            </div>
+          </div>
+        </details>
+
+        <button class="btn btn-primary btn-scan" id="go" disabled>
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="go-label">Scan voice</span>
+        </button>
+        <p class="hint" id="goHint">Choose a clip to start.</p>
       </div>
 
-      <div class="pane" id="pane-upload" role="tabpanel" aria-labelledby="tab-upload" hidden>
-        <label class="drop" id="drop" for="file">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
-          <strong>Drop an audio file here, or browse</strong>
-          <span>WAV or MP3, ideally 5 to 15 seconds</span>
-          <input id="file" type="file" accept="audio/*">
-        </label>
-      </div>
+      <div class="card result-card" id="out" data-state="idle">
+        <div class="gauge-wrap">
+          <svg class="gauge" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="g-track" cx="100" cy="100" r="84"/>
+            <circle class="g-arc" id="gArc" cx="100" cy="100" r="84"/>
+          </svg>
+          <div class="gauge-center">
+            <span class="g-num" id="gNum">--</span>
+            <span class="g-cap">AI likelihood</span>
+          </div>
+        </div>
 
-      <div class="pane" id="pane-record" role="tabpanel" aria-labelledby="tab-record" hidden>
-        <div class="rec">
-          <button class="rec-btn" id="rec" aria-label="Start recording">
-            <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle class="prog" id="recProg" cx="50" cy="50" r="46"/></svg>
-            <svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-          </button>
-          <div>
-            <strong id="recTitle">Record up to 10 seconds</strong>
-            <p class="muted" id="recstate">Tap the mic, then speak or play the call near your device. Tap again to stop early.</p>
-            <div class="meter" aria-hidden="true"><i id="level"></i></div>
+        <div class="verdict" aria-live="polite">
+          <span class="v-chip" id="vChip" hidden></span>
+          <h3 id="vTitle">Ready when you are</h3>
+          <p id="vText">Choose a clip and press Scan voice. Your result appears here.</p>
+        </div>
+
+        <div class="scale" aria-hidden="true">
+          <span>Human</span><span>Unsure</span><span>AI</span>
+        </div>
+
+        <div class="details" id="details" hidden>
+          <div class="spec">
+            <div class="spec-head"><span>What the model sees</span><small>log-Mel spectrogram, first 4 s</small></div>
+            <canvas id="spec" role="img" aria-label="Log-Mel spectrogram of the clip"></canvas>
+          </div>
+          <ul class="facts">
+            <li><span>Caller registry</span><b id="fReg"></b></li>
+            <li><span>Voiced audio</span><b id="fSecs"></b></li>
+            <li><span>Raw score</span><b id="fScore"></b></li>
+            <li><span>Time on device</span><b id="fTime"></b></li>
+          </ul>
+          <div class="advice">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/></svg>
+            <p>Never share OTPs, passwords or bank details on a call. Hang up and call the organisation back on its official number.</p>
           </div>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div class="selected" id="selected" hidden>
-        <div class="sel-head">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          <span id="chosen"></span>
-        </div>
-        <audio id="preview" controls preload="metadata"></audio>
-      </div>
-
-      <h2 id="step2"><span class="num">2</span> Caller details <span class="opt">optional</span></h2>
-      <div class="fields">
-        <div>
-          <label for="phone">Caller number</label>
-          <input id="phone" inputmode="tel" autocomplete="off" placeholder="+91 1800 111 2222">
-        </div>
-        <div>
-          <label for="org">Organisation they claim to be</label>
-          <input id="org" list="orgs" autocomplete="off" placeholder="Demo National Bank">
-          <datalist id="orgs"></datalist>
-        </div>
-      </div>
-
-      <button class="primary" id="go" disabled>
-        <span class="spinner" aria-hidden="true"></span>
-        <span class="go-label">Check this voice</span>
-      </button>
-      <p class="hint" id="goHint">Choose a sample first.</p>
-    </section>
-
-    <section class="panel result" id="out" aria-live="polite" aria-labelledby="step3">
-      <h2 id="step3"><span class="num">3</span> Result</h2>
-      <div class="empty" id="empty">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h3l3-8 4 16 3-8h7"/></svg>
-        <p>Your result will appear here.</p>
-      </div>
-      <div id="resultBody" hidden></div>
-    </section>
-  </div>
-
-  <section class="how" aria-labelledby="how">
-    <h2 id="how">How it works</h2>
-    <ol>
-      <li><strong>Clean up.</strong> The audio is converted to 16 kHz mono, silences are trimmed and the volume is normalised.</li>
-      <li><strong>Listen.</strong> Each 4-second window becomes a 64-band log-Mel spectrogram, the same features the model was trained on.</li>
-      <li><strong>Judge.</strong> A 4-block CNN scores each window, and the scores are averaged. Above 0.65 is flagged as AI, below 0.35 as human.</li>
+  <section class="how container" id="how" aria-labelledby="howTitle">
+    <div class="section-head">
+      <h2 id="howTitle">How VoxShield listens</h2>
+      <p>The same pipeline the model was trained with, rebuilt to run on your device.</p>
+    </div>
+    <ol class="steps">
+      <li>
+        <span class="step-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-6 4 12 2-6h7"/></svg></span>
+        <h3>Clean the signal</h3>
+        <p>Audio is resampled to 16 kHz mono, silent gaps are cut and the level is normalised.</p>
+      </li>
+      <li>
+        <span class="step-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 16v-3M11 16V9M15 16v-5M19 16V8"/></svg></span>
+        <h3>Turn sound into a picture</h3>
+        <p>Each 4-second window becomes a 64-band log-Mel spectrogram, where cloning artifacts show up.</p>
+      </li>
+      <li>
+        <span class="step-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></span>
+        <h3>Let the network judge</h3>
+        <p>A convolutional network scores every window. Above 65% is flagged as AI, below 35% as human.</p>
+      </li>
     </ol>
   </section>
 </main>
 
-<footer class="wrap foot">
-  <p>Prototype for an academic mini project, trained on a small demo dataset. A detector can be wrong, so never treat a result as a guarantee. Record only with consent.</p>
+<footer class="foot container">
+  <p><strong>VoxShield</strong> is a prototype from an academic mini project, trained on a small demo dataset. A detector can be wrong, so treat a result as a warning sign, never a guarantee. Record only with consent.</p>
 </footer>
 
 <script src="js/vox.js"></script>
