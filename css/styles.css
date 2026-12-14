@@ -233,6 +233,7 @@ a { color: inherit; }
 .foot { padding-top: 28px; padding-bottom: 48px; border-top: 1px solid var(--hair); }
 .foot p { margin: 0; max-width: 70ch; font-size: 14px; color: var(--text-3); }
 .foot strong { color: var(--text-2); }
+.foot .team { margin-bottom: 10px; color: var(--text-2); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) {
